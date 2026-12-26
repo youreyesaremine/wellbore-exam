@@ -8,7 +8,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-mode=day]{color-scheme:light}:root[data-mode=night]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+#dock{position:fixed;inset:auto 0 0;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);background:var(--top);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}#dock button{background:none;color:#fff;border-radius:10px;min-height:52px;padding:4px 2px;font-size:13px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}#dock button:active{background:#ffffff24}#dock button:disabled{opacity:.4}#dock svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#dock i{font-style:normal;font-weight:700;font-size:18px;line-height:22px}main{font-size:calc(14.4px + var(--fs,18)*.2px)}body{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important;margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
 .in{max-width:720px;margin:auto;padding-inline:16px}p,h1,h2,ol{margin:0}
 h1,h2,.fun{font-family:"Baloo Bhaijaan 2","IBM Plex Sans Arabic",system-ui,sans-serif;font-weight:800;line-height:1.25}h1{font-size:34px}h2{font-size:24px;margin:30px 0 6px}
 .en{direction:ltr;text-align:left;unicode-bidi:isolate;font-size:calc(var(--fs,18)*1px);line-height:1.45}
@@ -18,7 +18,7 @@ mark{color:#111;border-radius:6px;padding:1px 6px;font-weight:700}.k{background:
 .main{background:var(--okl);color:var(--bg);font-weight:700;width:100%;font-size:20px;min-height:60px;box-shadow:0 5px 0 color-mix(in srgb,var(--okl) 62%,#000)}.wide{width:100%}.gap{margin-top:16px}
 canvas{display:block;width:100%}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.set{background:var(--top);color:#fff;padding:8px 0}.set .in{display:flex;gap:6px;flex-wrap:wrap}.set button{background:#ffffff24;min-height:44px;padding:0 12px;font-size:15px}
+.set button{background:#ffffff24;min-height:44px;padding:0 12px;font-size:15px}
 .hero{height:clamp(230px,38vh,360px)}.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px;text-align:center}.stat div{background:var(--card);border-radius:14px;padding:8px 4px;font-size:15px;color:var(--mute)}.stat b{display:block;white-space:nowrap;font-size:clamp(17px,5.8vw,26px);line-height:1.2;color:var(--ink)}
 .wells{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px;margin-top:10px}.wells button{padding:6px 0 4px;min-height:68px;font-size:22px;font-weight:700;line-height:1.1}.wells small{display:block;height:20px;font-size:16px;letter-spacing:1px;color:light-dark(#9a6a00,#ffd400)}.wells .fin{background:var(--ok)}.wells .now{background:var(--okl);color:var(--bg)}.wells .now small{color:inherit;font-size:13px;letter-spacing:0}
 .tip{background:var(--card);border-radius:14px;padding:12px 16px;margin-top:12px}.tip ol{padding-inline-start:22px}
@@ -38,6 +38,7 @@ article{background:var(--card);border-radius:14px;padding:16px;margin-top:16px}.
 </style></head><body>
 <div id="v"><h1 class="in gap">جارٍ تجهيز الحفّارة</h1></div>
 <p class="end en" id="sig">Eng. Mohammed Saeed</p>
+<nav id="dock" aria-label="الإعدادات"></nav>
 <script type="module">
 import {scene} from './scene.js';
 import {film} from './film.js';
@@ -56,7 +57,10 @@ const hit=(s,w,cls)=>{const m=w&&re(w).exec(s);return m?esc(s.slice(0,m.index))+
 const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};
 const ansOf=r=>r.x||(r.o.find(o=>o[2]&&re(r.k).test(o[1]))||r.o.find(o=>o[2]))[1];
 const night=()=>S.mode?S.mode==='night':R.dataset.theme?R.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
-const look=()=>{if(S.mode)R.dataset.mode=S.mode;R.style.setProperty('--fs',S.fs)};
+const look=()=>{if(S.mode)R.dataset.mode=S.mode;R.style.setProperty('--fs',S.fs);dock()};
+// one settings bar at the bottom of every page
+const icon=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`,I={home:icon('<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>'),sun:icon('<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'),moon:icon('<path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/>'),on:icon('<path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.500 6a8 8 0 0 1 0 12"/>'),off:icon('<path d="M4 9v6h4l5 4V5L8 9zM16 9.500l5 5M21 9.500l-5 5"/>')};
+function dock(){const n=night();$('dock').innerHTML=`<button data-go="start">${I.home}الرئيسية</button><button id="mode">${n?I.sun:I.moon}${n?'نهاري':'ليلي'}</button><button id="snd">${S.mute?I.off:I.on}${S.mute?'فتح الصوت':'كتم الصوت'}</button><button id="big" ${S.fs>=26?'disabled':''}><i>ع+</i>تكبير</button><button id="small" ${S.fs<=16?'disabled':''}><i>ع−</i>تصغير</button>`}
 // sound
 let ac;const tone=(f,d=.12,type='triangle',at=0,v=.13)=>{if(S.mute)return;try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume().catch(()=>{});const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}};
 const good=c=>{const b=440*2**(Math.min(c,10)/12);tone(b);tone(b*1.5,.16,'triangle',.07);tone(70,.3,'sawtooth',0,.05)},bad=()=>{tone(150,.25,'square',0,.07);tone(110,.3,'square',.1,.07)},win=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.35,'triangle',i*.13));
@@ -73,36 +77,41 @@ const finished=()=>LV.filter(l=>l.id in S.w).length,nextWell=()=>LV.find(l=>!(l.
 const stars=n=>'★'.repeat(n);
 
 function home(){kill();run=null;const f=finished(),n=nextWell(),cur=S.last&&S.runs[S.last]?S.last:null,cl=LV.find(l=>l.id===cur),rk=RANK.filter(r=>f>=r[0]).at(-1)[1],st=Object.values(S.w).reduce((a,b)=>a+b,0),wk=S.weak.filter(by);let no=0;
-  show(`<div class="set"><div class="in"><button id="mode">${night()?'نهاري':'ليلي'}</button><button id="snd">${S.mute?'شغّل الصوت':'أوقف الصوت'}</button><button id="big">خط أكبر</button><button id="small">خط أصغر</button></div></div>
-<canvas class="hero" id="cv" role="img" aria-label="حفّارة نفط بين النخيل"></canvas>
+  show(`<canvas class="hero" id="cv" role="img" aria-label="حفّارة نفط بين النخيل"></canvas>
 <main class="in"><h1 class="gap">احفر واحفظ</h1><p>لكل سؤال مشهد وقصة. احفظ الكلمتين حتى يتفجّر النفط.</p>
 <div class="stat"><div><b><bdi>${f} / ${LV.length}</bdi></b>بئر</div><div><b>${st}</b>نجمة</div><div><b>${S.pts}</b>برميل</div></div>
 <p class="gap">رتبتك الآن: <b>${rk}</b></p>
-${cur?`<p class="gap"><button class="main" data-play="${cur}">أكمل من حيث توقفت: ${cl?`${name(cl.g)}، بئر ${cl.n}`:'بئر الأخطاء'}</button></p>`:`<p class="gap"><button class="main" data-play="${n?n.id:LV[0].id}">${n?`${f?'أكمل':'ابدأ'} الحفر: ${name(n.g)}، بئر ${n.n}`:'حفرت كل الآبار، العب من جديد'}</button></p>`}
+${cur?`<p class="gap"><button class="main" data-again="${cur}">أكمل من حيث توقفت: ${cl?`${name(cl.g)}، بئر ${cl.n}`:'بئر الأخطاء'}</button></p>`:`<p class="gap"><button class="main" data-play="${n?n.id:LV[0].id}">${n?`${f?'أكمل':'ابدأ'} الحفر: ${name(n.g)}، بئر ${n.n}`:'حفرت كل الآبار، العب من جديد'}</button></p>`}
 ${wk.length?`<p class="gap"><button class="wide" data-play="weak">أصلح أخطاءك: ${wk.length} من الكلمات</button></p>`:''}
 <div class="tip"><b>كيف تلعب؟</b><ol><li>اجمع: المس الصورتين فتسمع الكلمتين، ثم يشتغل المشهد بصوت يحكي القصة. احفظ خمسة أسئلة تقريباً.</li><li>اختر الجواب: بلا صور ولا تلوين مثل الامتحان، ويظهر المشهد بعد أن تجيب.</li><li>اخرج متى شئت، وستعود إلى المكان نفسه.</li></ol></div>
-${G.map(([g,nm,ds])=>`<h2>${nm}</h2><p class="h">${ds}</p><div class="wells">${LV.filter(l=>l.g===g).map(l=>`<button data-play="${l.id}" class="${l===n?'now':l.id in S.w?'fin':''}" aria-label="بئر ${l.n}">${l.n}<small>${S.runs[l.id]?`<bdi>${Math.max(1,Math.round(S.runs[l.id].step/S.runs[l.id].total*100))}%</bdi>`:l===n?'هنا':l.id in S.w?stars(S.w[l.id])||'✓':''}</small></button>`).join('')}</div>`).join('')}
+${G.map(([g,nm,ds])=>`<h2>${nm}</h2><p class="h">${ds}</p><div class="wells">${LV.filter(l=>l.g===g).map(l=>`<button data-play="${l.id}" class="${l===n?'now':l.id in S.w?'fin':''}" aria-label="بئر ${l.n}">${l.n}<small>${l.id in S.w?stars(S.w[l.id])||'✓':S.runs[l.id]?`<bdi>${Math.max(1,Math.round(S.runs[l.id].step/S.runs[l.id].total*100))}%</bdi>`:l===n?'هنا':''}</small></button>`).join('')}</div>`).join('')}
 <h2>الاختبار الأخير</h2><p>اختبار كالامتحان: تختار الأجوبة، ثم تسلّم وترى درجتك وأخطاءك. اختر قسماً واحداً أو كل الملفات.</p>
 <p class="gap"><button class="main" data-go="test">اختر الاختبار</button></p>
 <h2>البدء من الصفر</h2><p>يمسح الآبار والنجوم والبراميل والأخطاء ونتيجة الاختبار.</p><p class="gap"><button class="wide" id="wipe">تصفير كل التقدم</button></p></main>`);
   sc=scene($('cv'),night)}
 
 // ---------- the game ----------
-function play(lid){kill();const l=LV.find(z=>z.id===lid),R0=S.runs[lid],old=R0&&R0.ids.every(by)?R0:null,qs=old?old.ids.map(by):lid==='weak'?mix(S.weak.map(by).filter(Boolean)).slice(0,N):l?l.q:[];if(!qs.length)return go('start');
+let again=null; // set when the player explicitly asks to replay or continue a finished well
+function done(l){kill();run=null;const r=S.runs[l.id],n=nextWell();
+  V.innerHTML=`<div class="bar"><button data-go="start">خروج</button><b class="fun">${name(l.g)}، بئر ${l.n}</b></div><main class="in"><div class="res"><h1 class="gap">أنهيت هذا البئر</h1><p class="stars" aria-label="${S.w[l.id]} من 3 نجوم">${stars(S.w[l.id])}<i>${'★'.repeat(3-S.w[l.id])}</i></p><p>نجومك محفوظة، ولا تنقص إذا أعدته.</p></div>
+${n?`<p class="gap"><button class="main" data-play="${n.id}">البئر التالي: ${name(n.g)}، بئر ${n.n}</button></p>`:''}${r?`<p class="gap"><button class="wide" data-again="${l.id}">أكمل الإعادة من حيث توقفت</button></p>`:''}<p class="gap"><button class="wide" data-redo="${l.id}">صفّر هذا البئر وأعده من البداية</button></p>
+<h2>مراجعة أسئلة البئر</h2>${l.q.map(r=>`<article>${head(r)}<p class="q en">${hit(r.q,r.c,'c')}</p>${whole(r)}${gloss(r)}<p class="gap">${esc(r.st)}</p><p class="gap"><button class="wide" data-say="${id(r)}">اسمع القصة</button></p>${tell(r)}</article>`).join('')}</main>`;scrollTo(0,0)}
+function play(lid){const go1=again===lid,fin=LV.find(z=>z.id===lid&&z.id in S.w);again=null;if(fin&&!go1)return done(fin);kill();const l=LV.find(z=>z.id===lid),R0=S.runs[lid],old=R0&&R0.ids.every(by)?R0:null,qs=old?old.ids.map(by):lid==='weak'?mix(S.weak.map(by).filter(Boolean)).slice(0,N):l?l.q:[];if(!qs.length)return go('start');
   const half=Math.ceil(qs.length/2),A=qs.slice(0,half),B=qs.slice(half);
   run={lid,l,qs,sets:B.length>1?[A,B]:[qs],si:0,ph:'get',i:0,queue:[],H:[],v:null,step:0,total:qs.length,combo:0,best:0,miss:0,got:0,err:new Set,lock:false};
   if(old)Object.assign(run,old,{qs,sets:old.sets.map(s=>s.map(by)),queue:old.queue.map(by),err:new Set(old.err),H:(old.H||[]).filter(x=>by(x[0]))});
   if(run.total!==qs.length){ // progress saved before the matching stage was removed
     if(run.ph!=='dig')run.queue=mix(run.sets.slice(0,run.si+(run.ph==='pair'?1:0)).flat());else run.si=run.sets.length-1;
     run.step=run.ph==='dig'?qs.length-run.queue.length:0;run.total=qs.length;if(run.ph==='pair')run.ph='dig'}
-  V.innerHTML=`<div class="bar"><button data-go="start">خروج</button><b class="fun">${l?`${name(l.g)}، بئر ${l.n}`:'بئر الأخطاء'}</b><button id="snd2">${S.mute?'صوت':'كتم'}</button></div>
+  V.innerHTML=`<div class="bar"><button data-go="start">خروج</button><b class="fun">${l?`${name(l.g)}، بئر ${l.n}`:'بئر الأخطاء'}</b></div>
 <div class="dig"><div class="fw" id="fw"><canvas id="fl" role="img" aria-label="مشهد متحرك للقصة"></canvas></div><div class="rw" id="rw"><canvas id="cv" role="img" aria-label="الحفّارة تنزل في طبقات الأرض"></canvas></div><div class="hud"><span id="deep"></span><span id="comb"></span></div><div class="pop fun" id="pop"></div></div><div class="way"><i id="way"></i></div><div class="cap" id="cap" aria-live="polite"></div><main class="in" id="pn" aria-live="polite"></main>`;
   scrollTo(0,0);sc=scene($('cv'),night);sc.start();if(run.step)sc.set(run.step/run.total);fm=film($('fl'),night,SP);hud();run.ph==='dig'?next():panel()}
 // after the last question of a set: learn the next set, or finish the well
 function next(){const z=run;if(z.queue.length)return panel();if(z.si<z.sets.length-1){z.si++;z.i=0;z.ph='get';return panel()}finish()}
 const stage=(r,how)=>{const f=$('fw'),on=!!r;f.hidden=!on;$('rw').classList.toggle('all',!on);$('rw').classList.toggle('sm',!on);if(on&&how!=='touch')fm.play(r.v,r.c,r.k,how==='hide');say(on&&!how?r:null)};
 const say=(r,t)=>{const c=$('cap');c.hidden=!r&&!t;c.innerHTML=r?`<span>${esc(r.st)}</span><button data-say="${id(r)}">اسمع</button>`:t?`<span>${t}</span>`:''};
-const keep=()=>{const z=run;if(!z)return;S.runs[z.lid]={ids:z.qs.map(id),sets:z.sets.map(s=>s.map(id)),si:z.si,ph:z.ph,i:z.i,queue:z.queue.map(id),H:z.H,step:z.step,total:z.total,combo:z.combo,best:z.best,miss:z.miss,got:z.got,err:[...z.err]};S.last=z.lid;save()};
+const keep=()=>{const z=run;if(!z||!S.runs[z.lid]&&z.ph==='get'&&!z.i&&!z.si&&!z.H.length)return; // merely opening a well saves nothing
+  S.runs[z.lid]={ids:z.qs.map(id),sets:z.sets.map(s=>s.map(id)),si:z.si,ph:z.ph,i:z.i,queue:z.queue.map(id),H:z.H,step:z.step,total:z.total,combo:z.combo,best:z.best,miss:z.miss,got:z.got,err:[...z.err]};S.last=z.lid;save()};
 const hud=()=>{const z=run;$('deep').textContent=`العمق ${z.step*300} م`;$('comb').textContent=z.combo>1?`متتالية ×${z.combo}`:`${z.got} برميل`;$('way').style.width=z.step/z.total*100+'%'};
 const pop=t=>{const p=$('pop');if(!p)return;p.textContent=t;p.classList.remove('go');void p.offsetWidth;p.classList.add('go')};
 const scoreUp=()=>{const z=run;z.combo++;z.best=Math.max(z.best,z.combo);const p=100*Math.min(z.combo,5);z.got+=p;S.pts+=p;z.step++;sc.set(z.step/z.total);good(z.combo);pop('+'+p);hud()};
@@ -132,7 +141,7 @@ function back(){const z=run;if(!z||z.ph==='end')return;if(z.v!=null)return past(
 function finish(){const z=run;clearTimeout(timer);z.ph='end';delete S.runs[z.lid];if(S.last===z.lid)S.last=null;const st=z.miss<=1?3:z.miss<=4?2:1;if(z.l)S.w[z.lid]=Math.max(S.w[z.lid]||0,st);save();stage(null);$('rw').classList.remove('sm');sc.gush();win();pop('نفط!');const n=nextWell(),e=[...z.err].map(by);
   $('pn').innerHTML=`<div class="res"><h1>تفجّر النفط!</h1><p class="stars" aria-label="${st} من 3 نجوم">${stars(st)}<i>${'★'.repeat(3-st)}</i></p><p>جمعت <b>${z.got}</b> برميل، وأطول متتالية <b>${z.best}</b></p></div>
 ${e.length?`<div class="tip"><b>راجع هذه قبل أن تكمل:</b>${e.map(r=>`<div class="rev"><p class="en">${hit(r.q,r.c,'c')}</p><p class="en">${hit(ansOf(r),r.k,'k')}</p></div>`).join('')}</div>`:'<p class="res">لم تخطئ في أي كلمة، ممتاز.</p>'}
-<p class="gap"><button class="main" ${n?`data-play="${n.id}"`:'data-go="test"'}>${n?`البئر التالي: ${name(n.g)}، بئر ${n.n}`:'أنهيت الآبار، ادخل الاختبار'}</button></p><p class="gap"><button class="wide" data-play="${z.lid==='weak'&&!S.weak.length?LV[0].id:z.lid}">${z.lid==='weak'&&!S.weak.length?'العب البئر الأول':'أعد هذا البئر'}</button></p><p class="gap"><button class="wide" data-go="start">الرئيسية</button></p>`;scrollTo(0,0)}
+<p class="gap"><button class="main" ${n?`data-play="${n.id}"`:'data-go="test"'}>${n?`البئر التالي: ${name(n.g)}، بئر ${n.n}`:'أنهيت الآبار، ادخل الاختبار'}</button></p><p class="gap"><button class="wide" data-again="${z.lid==='weak'&&!S.weak.length?LV[0].id:z.lid}">${z.lid==='weak'&&!S.weak.length?'العب البئر الأول':'أعد هذا البئر'}</button></p><p class="gap"><button class="wide" data-go="start">الرئيسية</button></p>`;scrollTo(0,0)}
 function act(b){const z=run,d=b.dataset;if(!z||z.lock||z.ph==='end')return;
   if('get'in d){z.lock=true;z.i++;if(z.i>=z.sets[z.si].length){z.queue.push(...mix(z.sets[z.si]));z.i=0;z.ph='dig'}hush();panel();scrollTo(0,0)}
   else if(d.pick!==undefined){z.lock=true;const r=z.queue.shift(),O=opts(r),ok=!!O[d.pick][2],_=z.H.push([id(r),+d.pick]),T=[...$('opt').children];T.forEach(t=>{t.disabled=true;t.classList.add(O[t.dataset.pick][2]?'good':t===b?'wrong':'dimm')});stage(r);
@@ -177,25 +186,25 @@ function go(h){const d=depth(h)-depth(at);clearTimeout(wait);if(d>0){if(d>1)mark
   else{try{history.go(d)}catch{}wait=setTimeout(()=>{if(history.state?.h!==h)mark('replaceState',h)},400)}
   at=h;route();scrollTo(0,0)}
 addEventListener('popstate',e=>{const h=e.state?.h;if(!h){seed(location.hash.slice(1)||'start');return route()}if(h===at)return;at=h;route();scrollTo(0,0)});
+$('dock').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go)return go('start');
+  if(b.id==='mode')S.mode=night()?'day':'night';else if(b.id==='snd'){S.mute=!S.mute;S.mute?hush():tone(660)}else S.fs=Math.max(16,Math.min(26,S.fs+(b.id==='big'?2:-2)));look();save()};
 V.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,t=S.ts[S.tk];
   if(b.id==='wipe'){ // first press asks, second press within 6 seconds clears
     if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='اضغط مرة أخرى للمسح النهائي';clearTimeout(timer);timer=setTimeout(()=>{b.classList.remove('sure');b.textContent='تصفير كل التقدم'},6000)}
     else{Object.assign(S,{p:{},end:{},ts:{},w:{},pts:0,weak:[],runs:{},last:null});save();home();pack('q0')}return}
-  if(d.play)go('well-'+d.play);else if(d.go)go(d.go);
+  if(d.redo){delete S.runs[d.redo];if(S.last===d.redo)S.last=null;d.again=d.redo}
+  if(d.again){again=d.again;go('well-'+d.again)}else if(d.play)go('well-'+d.play);else if(d.go)go(d.go);
   else if('say'in d){const m=S.mute;S.mute=false;voice(by(d.say),1,2,3);S.mute=m}
   else if('on'in d)on();
   else if('prev'in d)back();else if('fwd'in d)past(run.v+1);else if('cur'in d)past(run.H.length);
   else if('cont'in d){panel();scrollTo(0,0)}
   else if('get'in d||d.pick!==undefined)act(b);
-  else if(b.id==='mode'){S.mode=night()?'day':'night';look();save();b.textContent=night()?'نهاري':'ليلي'}
-  else if(b.id==='snd'||b.id==='snd2'){S.mute=!S.mute;if(S.mute)hush();save();b.textContent=b.id==='snd'?(S.mute?'شغّل الصوت':'أوقف الصوت'):S.mute?'صوت':'كتم';tone(660)}
-  else if(b.id==='big'||b.id==='small'){S.fs=Math.max(16,Math.min(26,S.fs+(b.id==='big'?2:-2)));look();save();document.querySelector('main p').style.fontSize=S.fs+'px'}
   else if(d.a&&t&&!t.done){const y=scrollY;t.A[t.i]=d.a;delete t.K[t.i];tone(560,.07);test();scrollTo(0,y)}
   else if(d.t==='top')scrollTo(0,0);
   else if(d.t){const s=t&&sum(t),q=d.t;if(q==='start')S.ts[S.tk]=fresh(tq(S.tk).map(id));else if(q==='bad')S.ts[S.tk]=fresh(s.bad.map(n=>t.l[n]));else if(q==='left')S.ts[S.tk]=fresh(s.left.map(n=>t.l[n]));else if(q==='reset')delete S.ts[S.tk];
     else if(q==='prev')t.i=Math.max(0,t.i-1);else if(q==='next')t.i<t.l.length-1?t.i++:t.c=1;else if(q==='hand')t.c=1;else if(q==='cur')t.c=0;else if(q==='first'){t.c=0;t.i=s.left[0]}else if(q==='submit'){t.c=0;t.done=1;s.ok/s.total>=.5?win():tone(440,.2)}test()}};
 look();
 fetch('data5.json').then(r=>r.json()).then(d=>{D=d;for(const[g]of G){const L=D.filter(r=>r.g===g);for(let i=0;i*N<L.length;i++){const l={id:g+i,g,n:i+1,q:L.slice(i*N,i*N+N).filter(r=>r.k)};LV.push(l);if(i<(S.end[g]||0)&&!(l.id in S.w))S.w[l.id]=0}}
-  S.end={};if(S.t){S.ts.all??=S.t;delete S.t}for(const k in S.ts){const t=S.ts[k];if(!t?.l?.length||!t.l.every(by))delete S.ts[k];else S.ts[k]=upgrade(t)}seed(location.hash.slice(1)||'start');route()}).catch(()=>{V.innerHTML='<main class="in"><h1 class="gap">تعذر تحميل الأسئلة</h1><p>أعد فتح الصفحة.</p></main>'});
+  S.end={};if(S.t){S.ts.all??=S.t;delete S.t}for(const k in S.ts){const t=S.ts[k];if(!t?.l?.length||!t.l.every(by))delete S.ts[k];else S.ts[k]=upgrade(t)}for(const k in S.runs){const z=S.runs[k];if(z.ph==='get'&&!z.i&&!z.si&&!z.step&&!z.H?.length){delete S.runs[k];if(S.last===k)S.last=null}}seed(location.hash.slice(1)||'start');route()}).catch(()=>{V.innerHTML='<main class="in"><h1 class="gap">تعذر تحميل الأسئلة</h1><p>أعد فتح الصفحة.</p></main>'});
 }
 </script></body></html>
