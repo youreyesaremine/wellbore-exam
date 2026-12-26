@@ -62,12 +62,18 @@ const look=()=>{if(S.mode)R.dataset.mode=S.mode;R.style.setProperty('--fs',S.fs)
 const icon=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`,I={home:icon('<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>'),sun:icon('<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'),moon:icon('<path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z"/>'),on:icon('<path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.500 6a8 8 0 0 1 0 12"/>'),off:icon('<path d="M4 9v6h4l5 4V5L8 9zM16 9.500l5 5M21 9.500l-5 5"/>')};
 function dock(){const n=night();$('dock').innerHTML=`<button data-go="start">${I.home}الرئيسية</button><button id="mode">${n?I.sun:I.moon}${n?'نهاري':'ليلي'}</button><button id="snd">${S.mute?I.off:I.on}${S.mute?'فتح الصوت':'كتم الصوت'}</button><button id="big" ${S.fs>=26?'disabled':''}><i>ع+</i>تكبير</button><button id="small" ${S.fs<=16?'disabled':''}><i>ع−</i>تصغير</button>`}
 // sound
-let ac;const tone=(f,d=.12,type='triangle',at=0,v=.13)=>{if(S.mute)return;try{ac??=new AudioContext();if(ac.state==='suspended')ac.resume().catch(()=>{});const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}};
+// phones allow sound only from inside a completed touch, so every touch, click or key wakes the sound up if the browser is holding it
+let ac;const ctx=()=>{if(!ac||ac.state==='closed')ac=new AudioContext();if(ac.state!=='running')ac.resume().catch(()=>{});return ac};
+try{navigator.audioSession&&(navigator.audioSession.type='playback')}catch{}
+const wake=()=>{if(S.mute||ac?.state==='running')return;try{const c=ctx(),s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start()}catch{}};
+for(const e of['pointerup','touchend','click','keydown'])addEventListener(e,wake,{capture:true,passive:true});
+// a phone can leave the old audio line dead after the browser is put away, so start a new one on return
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&ac){hush();ac.close().catch(()=>{});ac=null}});
+const tone=(f,d=.12,type='triangle',at=0,v=.13)=>{if(S.mute)return;try{ctx();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}};
 const good=c=>{const b=440*2**(Math.min(c,10)/12);tone(b);tone(b*1.5,.16,'triangle',.07);tone(70,.3,'sawtooth',0,.05)},bad=()=>{tone(150,.25,'square',0,.07);tone(110,.3,'square',.1,.07)},win=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.35,'triangle',i*.13));
 // recorded voice: one pack per well, r.a=[pack, start, end1, end2, end3] in bytes
 const packs={},clip={};let src=null,vq=0;
 const pack=n=>packs[n]??=fetch(`g-${n}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{delete packs[n];return null});
-const ctx=()=>{ac??=new AudioContext();if(ac.state==='suspended')ac.resume().catch(()=>{});return ac};
 const hush=()=>{vq++;try{src?.stop()}catch{}src=null};
 async function voice(r,...parts){if(S.mute||!r?.a)return;hush();const me=vq;try{const c=ctx();for(const n of parts){const key=id(r)+n;clip[key]??=await pack(r.a[0]).then(b=>b&&c.decodeAudioData(b.slice(r.a[n],r.a[n+1])));if(me!==vq||!clip[key])return;
   await new Promise(done=>{const s=c.createBufferSource();s.buffer=clip[key];s.connect(c.destination);s.onended=done;src=s;s.start()});if(me!==vq)return}}catch{}}
@@ -76,7 +82,7 @@ const kill=()=>{clearTimeout(timer);sc?.stop();sc=null;fm?.stop();fm=null;hush()
 const finished=()=>LV.filter(l=>l.id in S.w).length,nextWell=()=>LV.find(l=>!(l.id in S.w));
 const stars=n=>'★'.repeat(n);
 
-function home(){kill();run=null;const f=finished(),n=nextWell(),cur=S.last&&S.runs[S.last]?S.last:null,cl=LV.find(l=>l.id===cur),rk=RANK.filter(r=>f>=r[0]).at(-1)[1],st=Object.values(S.w).reduce((a,b)=>a+b,0),wk=S.weak.filter(by);let no=0;
+function home(){kill();run=null;const f=finished(),n=nextWell(),near=(LV.find(l=>l.id===S.last)||n||LV[0]).q[0];pack(near.a[0]);const cur=S.last&&S.runs[S.last]?S.last:null,cl=LV.find(l=>l.id===cur),rk=RANK.filter(r=>f>=r[0]).at(-1)[1],st=Object.values(S.w).reduce((a,b)=>a+b,0),wk=S.weak.filter(by);let no=0;
   show(`<canvas class="hero" id="cv" role="img" aria-label="حفّارة نفط بين النخيل"></canvas>
 <main class="in"><h1 class="gap">احفر واحفظ</h1><p>لكل سؤال مشهد وقصة. احفظ الكلمتين حتى يتفجّر النفط.</p>
 <div class="stat"><div><b><bdi>${f} / ${LV.length}</bdi></b>بئر</div><div><b>${st}</b>نجمة</div><div><b>${S.pts}</b>برميل</div></div>
