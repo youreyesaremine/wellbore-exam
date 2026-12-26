@@ -80,7 +80,7 @@ function home(){kill();run=null;const f=finished(),n=nextWell(),cur=S.last&&S.ru
 <p class="gap">رتبتك الآن: <b>${rk}</b></p>
 ${cur?`<p class="gap"><button class="main" data-play="${cur}">أكمل من حيث توقفت: ${cl?`${name(cl.g)}، بئر ${cl.n}`:'بئر الأخطاء'}</button></p>`:`<p class="gap"><button class="main" data-play="${n?n.id:LV[0].id}">${n?`${f?'أكمل':'ابدأ'} الحفر: ${name(n.g)}، بئر ${n.n}`:'حفرت كل الآبار، العب من جديد'}</button></p>`}
 ${wk.length?`<p class="gap"><button class="wide" data-play="weak">أصلح أخطاءك: ${wk.length} من الكلمات</button></p>`:''}
-<div class="tip"><b>كيف تلعب؟</b><ol><li>اجمع: المس الصورتين فتسمع الكلمتين، ثم يشتغل المشهد بصوت يحكي القصة.</li><li>وصّل: كل سؤال بجوابه، بلا صور ولا تلوين.</li><li>اختر الجواب: بلا صور ولا تلوين مثل الامتحان، ويظهر المشهد بعد أن تجيب.</li><li>اخرج متى شئت، وستعود إلى المكان نفسه.</li></ol></div>
+<div class="tip"><b>كيف تلعب؟</b><ol><li>اجمع: المس الصورتين فتسمع الكلمتين، ثم يشتغل المشهد بصوت يحكي القصة. احفظ خمسة أسئلة تقريباً.</li><li>اختر الجواب: بلا صور ولا تلوين مثل الامتحان، ويظهر المشهد بعد أن تجيب.</li><li>اخرج متى شئت، وستعود إلى المكان نفسه.</li></ol></div>
 ${G.map(([g,nm,ds])=>`<h2>${nm}</h2><p class="h">${ds}</p><div class="wells">${LV.filter(l=>l.g===g).map(l=>`<button data-play="${l.id}" class="${l===n?'now':l.id in S.w?'fin':''}" aria-label="بئر ${l.n}">${l.n}<small>${S.runs[l.id]?`<bdi>${Math.max(1,Math.round(S.runs[l.id].step/S.runs[l.id].total*100))}%</bdi>`:l===n?'هنا':l.id in S.w?stars(S.w[l.id])||'✓':''}</small></button>`).join('')}</div>`).join('')}
 <h2>الاختبار الأخير</h2><p>يظهر السؤال وكل أجوبته، وأنت تختار. اختبر نفسك في قسم واحد أو في كل الملفات.</p>
 <p class="gap"><button class="main" data-go="test">اختر الاختبار</button></p>
@@ -90,17 +90,21 @@ ${G.map(([g,nm,ds])=>`<h2>${nm}</h2><p class="h">${ds}</p><div class="wells">${L
 // ---------- the game ----------
 function play(lid){kill();const l=LV.find(z=>z.id===lid),R0=S.runs[lid],old=R0&&R0.ids.every(by)?R0:null,qs=old?old.ids.map(by):lid==='weak'?mix(S.weak.map(by).filter(Boolean)).slice(0,N):l?l.q:[];if(!qs.length)return go('start');
   const half=Math.ceil(qs.length/2),A=qs.slice(0,half),B=qs.slice(half);
-  run={lid,l,qs,sets:B.length>1?[A,B]:[qs],si:0,ph:'get',i:0,left:null,sel:null,queue:mix(qs),step:0,total:qs.length*2,combo:0,best:0,miss:0,got:0,err:new Set,lock:false};
+  run={lid,l,qs,sets:B.length>1?[A,B]:[qs],si:0,ph:'get',i:0,queue:[],step:0,total:qs.length,combo:0,best:0,miss:0,got:0,err:new Set,lock:false};
   if(old)Object.assign(run,old,{qs,sets:old.sets.map(s=>s.map(by)),queue:old.queue.map(by),err:new Set(old.err)});
+  if(run.total!==qs.length){ // progress saved before the matching stage was removed
+    if(run.ph!=='dig')run.queue=mix(run.sets.slice(0,run.si+(run.ph==='pair'?1:0)).flat());else run.si=run.sets.length-1;
+    run.step=run.ph==='dig'?qs.length-run.queue.length:0;run.total=qs.length;if(run.ph==='pair')run.ph='dig'}
   V.innerHTML=`<div class="bar"><button data-go="start">خروج</button><b class="fun">${l?`${name(l.g)}، بئر ${l.n}`:'بئر الأخطاء'}</b><button id="snd2">${S.mute?'صوت':'كتم'}</button></div>
 <div class="dig"><div class="fw" id="fw"><canvas id="fl" role="img" aria-label="مشهد متحرك للقصة"></canvas></div><div class="rw" id="rw"><canvas id="cv" role="img" aria-label="الحفّارة تنزل في طبقات الأرض"></canvas></div><div class="hud"><span id="deep"></span><span id="comb"></span></div><div class="pop fun" id="pop"></div></div><div class="way"><i id="way"></i></div><div class="cap" id="cap" aria-live="polite"></div><main class="in" id="pn" aria-live="polite"></main>`;
-  scrollTo(0,0);sc=scene($('cv'),night);sc.start();if(run.step)sc.set(run.step/run.total);fm=film($('fl'),night,SP);hud();run.ph==='dig'&&!run.queue.length?finish():panel()}
+  scrollTo(0,0);sc=scene($('cv'),night);sc.start();if(run.step)sc.set(run.step/run.total);fm=film($('fl'),night,SP);hud();run.ph==='dig'?next():panel()}
+// after the last question of a set: learn the next set, or finish the well
+function next(){const z=run;if(z.queue.length)return panel();if(z.si<z.sets.length-1){z.si++;z.i=0;z.ph='get';return panel()}finish()}
 const stage=(r,how)=>{const f=$('fw'),on=!!r;f.hidden=!on;$('rw').classList.toggle('all',!on);$('rw').classList.toggle('sm',!on);if(on&&how!=='touch')fm.play(r.v,r.c,r.k,how==='hide');say(on&&!how?r:null)};
 const say=(r,t)=>{const c=$('cap');c.hidden=!r&&!t;c.innerHTML=r?`<span>${esc(r.st)}</span><button data-say="${id(r)}">اسمع</button>`:t?`<span>${t}</span>`:''};
-const keep=()=>{const z=run;if(!z)return;S.runs[z.lid]={ids:z.qs.map(id),sets:z.sets.map(s=>s.map(id)),si:z.si,ph:z.ph,i:z.i,left:z.left,queue:z.queue.map(id),step:z.step,total:z.total,combo:z.combo,best:z.best,miss:z.miss,got:z.got,err:[...z.err]};S.last=z.lid;save()};
-const hud=()=>{const z=run;$('deep').textContent=`العمق ${z.step*150} م`;$('comb').textContent=z.combo>1?`متتالية ×${z.combo}`:`${z.got} برميل`;$('way').style.width=z.step/z.total*100+'%'};
+const keep=()=>{const z=run;if(!z)return;S.runs[z.lid]={ids:z.qs.map(id),sets:z.sets.map(s=>s.map(id)),si:z.si,ph:z.ph,i:z.i,queue:z.queue.map(id),step:z.step,total:z.total,combo:z.combo,best:z.best,miss:z.miss,got:z.got,err:[...z.err]};S.last=z.lid;save()};
+const hud=()=>{const z=run;$('deep').textContent=`العمق ${z.step*300} م`;$('comb').textContent=z.combo>1?`متتالية ×${z.combo}`:`${z.got} برميل`;$('way').style.width=z.step/z.total*100+'%'};
 const pop=t=>{const p=$('pop');if(!p)return;p.textContent=t;p.classList.remove('go');void p.offsetWidth;p.classList.add('go')};
-const later=(f,ms)=>{const z=run;clearTimeout(timer);timer=setTimeout(()=>{if(run===z)f()},ms)};
 const scoreUp=()=>{const z=run;z.combo++;z.best=Math.max(z.best,z.combo);const p=100*Math.min(z.combo,5);z.got+=p;S.pts+=p;z.step++;sc.set(z.step/z.total);good(z.combo);pop('+'+p);hud()};
 const slip=r=>{const z=run;z.combo=0;z.miss++;z.err.add(id(r));if(!S.weak.includes(id(r)))S.weak.push(id(r));sc.bad();bad();try{navigator.vibrate?.(80)}catch{}hud()};
 // when the whole answer is a single word, show it among the original options so it is clear nothing is missing
@@ -110,8 +114,6 @@ function panel(){const z=run,P=$('pn'),set=z.sets[z.si];z.lock=false;keep();
   if(z.ph==='get'){const r=set[z.i];stage(r,'touch');say(null,'المس الصورتين لتجمع الكلمتين، أو اسحب واحدة إلى الأخرى');
     P.innerHTML=`<p class="do fun">اجمع الكلمتين <bdi>${z.i+1}</bdi> من <bdi>${set.length}</bdi></p><p class="q en">${hit(r.q,r.c,'c')}</p>${whole(r)}${gloss(r)}<div id="aft"></div>`;
     pack(r.a?.[0]);fm.touch(r.v,r.c,r.k,w=>{if(run!==z)return;if(w==='all'){say(r);tone(740,.1);tone(1110,.16,'triangle',.08);voice(r,3);$('aft').innerHTML='<p class="gap"><button class="main" data-get>حفظتها، التالي</button></p>'}else{tone(w==='a'?560:700,.08);voice(r,w==='a'?1:2)}})}
-  else if(z.ph==='pair'){z.left??=set.map((r,i)=>i);z.sel=null;stage(null);const L=z.left.slice(0,3),t=(i,c)=>{const r=set[i],q=c==='cu';return `<button class="tile ${c}" data-tile="${c}" data-w="${i}" aria-pressed="false"><b>${esc(q?r.q:ansOf(r))}</b></button>`};
-    P.innerHTML=`<p class="do fun">وصّل السؤال بجوابه</p><p>المس سؤالاً من اليمين، ثم جوابه من اليسار.</p><div class="pair two"><div class="col">${mix(L.map(i=>t(i,'cu'))).join('')}</div><div class="col">${mix(L.map(i=>t(i,'ke'))).join('')}</div></div>`}
   else{const r=z.queue[0];stage(null);pack(r.a?.[0]);P.innerHTML=`<p class="do fun">اختر الجواب الصحيح</p><p class="q en">${esc(r.q)}</p><div id="aft"></div><div class="opts" id="opt">${choices(r).map(o=>`<button class="opt" data-pick="${esc(o.k)}"><span class="en">${esc(ansOf(o))}</span></button>`).join('')}</div>`}}
 const kind=k=>/%/.test(k)?1:/,/.test(k)?2:/\d/.test(k)?3:0;
 const words=s=>new Set((s.toLowerCase().match(/[a-z]{4,}/g)||[]).filter(w=>!/^(what|which|well|during|does|that|with|from|pressure|operations|production)$/.test(w)));
@@ -124,16 +126,11 @@ function finish(){const z=run;clearTimeout(timer);z.ph='end';delete S.runs[z.lid
 ${e.length?`<div class="tip"><b>راجع هذه قبل أن تكمل:</b>${e.map(r=>`<div class="rev"><p class="en">${hit(r.q,r.c,'c')}</p><p class="en">${hit(ansOf(r),r.k,'k')}</p></div>`).join('')}</div>`:'<p class="res">لم تخطئ في أي كلمة، ممتاز.</p>'}
 <p class="gap"><button class="main" ${n?`data-play="${n.id}"`:'data-go="test"'}>${n?`البئر التالي: ${name(n.g)}، بئر ${n.n}`:'أنهيت الآبار، ادخل الاختبار'}</button></p><p class="gap"><button class="wide" data-play="${z.lid==='weak'&&!S.weak.length?LV[0].id:z.lid}">${z.lid==='weak'&&!S.weak.length?'العب البئر الأول':'أعد هذا البئر'}</button></p><p class="gap"><button class="wide" data-go="start">الرئيسية</button></p>`;scrollTo(0,0)}
 function act(b){const z=run,d=b.dataset;if(!z||z.lock||z.ph==='end')return;
-  if('get'in d){z.lock=true;z.i++;if(z.i>=z.sets[z.si].length){z.i=0;z.ph='pair';z.left=null}hush();panel();scrollTo(0,0)}
-  else if(d.tile){const set=z.sets[z.si],r=set[d.w];if(z.sel===b){b.setAttribute('aria-pressed','false');z.sel=null;return}
-    if(!z.sel||z.sel.dataset.tile===d.tile){z.sel?.setAttribute('aria-pressed','false');z.sel=b;b.setAttribute('aria-pressed','true');tone(500,.06);voice(r,d.tile==='cu'?1:2);return}
-    const s=z.sel,cu=d.tile==='cu'?b:s,ke=d.tile==='cu'?s:b,c=set[cu.dataset.w].c.toLowerCase(),k=set[ke.dataset.w].k.toLowerCase(),q=z.left.find(i=>set[i].c.toLowerCase()===c&&set[i].k.toLowerCase()===k);z.sel=null;s.setAttribute('aria-pressed','false');
-    if(q!==undefined){z.left=z.left.filter(i=>i!==q);for(const t of[cu,ke]){t.classList.add('good');t.disabled=true;setTimeout(()=>t.classList.add('off'),500)}scoreUp();say(set[q]);voice(set[q],3);const last=!z.left.length,more=!last&&![...document.querySelectorAll('[data-tile=cu]')].some(t=>!t.disabled);if(last){z.lock=true;z.left=null;if(z.si<z.sets.length-1){z.si++;z.ph='get'}else z.ph='dig';z.i=0}if(more)z.lock=true;keep();if(last||more)later(()=>{panel();scrollTo(0,0)},3200)}
-    else{slip(set[cu.dataset.w]);for(const t of[cu,ke]){t.classList.add('wrong');setTimeout(()=>t.classList.remove('wrong'),420)}}}
+  if('get'in d){z.lock=true;z.i++;if(z.i>=z.sets[z.si].length){z.queue.push(...mix(z.sets[z.si]));z.i=0;z.ph='dig'}hush();panel();scrollTo(0,0)}
   else if(d.pick!==undefined){z.lock=true;const r=z.queue.shift(),ok=d.pick===r.k,T=[...$('opt').children];T.forEach(t=>{t.disabled=true;t.classList.add(t.dataset.pick===r.k?'good':t===b?'wrong':'dimm')});stage(r);
     if(ok){scoreUp();if(!z.err.has(id(r)))S.weak=S.weak.filter(k=>k!==id(r));$('aft').innerHTML='<p class="gap"><button class="main" data-on>صحيح، التالي</button></p>';voice(r,3)}
     else{slip(r);z.queue.push(r);$('aft').innerHTML='<p class="say">الجواب الصحيح بالأخضر، وسيعود السؤال بعد قليل.</p><p class="gap"><button class="main" data-cont>فهمت، أكمل الحفر</button></p>';voice(r,1,2,3)}keep();scrollTo(0,0)}}
-const on=()=>{clearTimeout(timer);const z=run;hush();z.queue.length?(panel(),scrollTo(0,0)):finish()};
+const on=()=>{clearTimeout(timer);const z=run;hush();next();scrollTo(0,0)};
 // ---------- the test: full question, all options ----------
 const head=r=>`<p class="h">${name(r.g)}${r.s?` <bdi>${r.s}</bdi>`:''}، سؤال <bdi>${r.n}</bdi></p>`;
 const mem=r=>r.ca?`<div class="mem"><p><span>في السؤال</span><b class="en">${esc(r.c)}</b><span>${esc(r.ca)}</span></p><p><span>في الجواب</span><b class="en">${esc(r.k)}</b><span>${esc(r.ka)}</span></p></div>`:'';
@@ -164,7 +161,7 @@ V.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,
   else if('say'in d){const m=S.mute;S.mute=false;voice(by(d.say),1,2,3);S.mute=m}
   else if('on'in d)on();
   else if('cont'in d){panel();scrollTo(0,0)}
-  else if('get'in d||d.tile||d.pick!==undefined)act(b);
+  else if('get'in d||d.pick!==undefined)act(b);
   else if(b.id==='mode'){S.mode=night()?'day':'night';look();save();b.textContent=night()?'نهاري':'ليلي'}
   else if(b.id==='snd'||b.id==='snd2'){S.mute=!S.mute;if(S.mute)hush();save();b.textContent=b.id==='snd'?(S.mute?'شغّل الصوت':'أوقف الصوت'):S.mute?'صوت':'كتم';tone(660)}
   else if(b.id==='big'||b.id==='small'){S.fs=Math.max(16,Math.min(26,S.fs+(b.id==='big'?2:-2)));look();save();document.querySelector('main p').style.fontSize=S.fs+'px'}
