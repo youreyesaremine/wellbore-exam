@@ -33,7 +33,7 @@ canvas{display:block;width:100%}
 .score{display:flex;justify-content:space-between;margin-top:18px;font-weight:700}.meter{height:10px;border-radius:5px;background:var(--line);margin-top:10px;overflow:hidden}.meter i{display:block;height:100%;background:var(--okl)}
 article{background:var(--card);border-radius:14px;padding:16px;margin-top:16px}.h{color:var(--mute);font-size:15px}
 .o{padding:10px 12px;border-radius:10px;display:flex;gap:10px;width:100%;margin-top:8px;background:var(--bg);border:2px solid transparent;font-weight:400;align-items:baseline}button.o{border-color:var(--line)}.o b{flex:none}.dim{color:var(--mute)}.ok{background:var(--ok);border-color:var(--okl);font-weight:500}.no{background:var(--no);border-color:var(--nol)}
-.mem{margin-top:12px;display:grid;gap:8px}.mem p{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.mem b{direction:ltr;font-size:20px}.t{margin-top:10px;font-size:16px}.say{font-weight:700;font-size:20px;margin-top:14px}.big{font-size:52px;font-weight:700;line-height:1.1;color:var(--okl)}
+.hint{margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--ok);font-size:17px;line-height:1.5}.mem{margin-top:12px;display:grid;gap:8px}.mem p{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.mem b{direction:ltr;font-size:20px}.t{margin-top:10px;font-size:16px}.say{font-weight:700;font-size:20px;margin-top:14px}.big{font-size:52px;font-weight:700;line-height:1.1;color:var(--okl)}
 .end{padding-block:28px 50px;color:var(--mute);font-size:15px;text-align:center}
 </style></head><body>
 <div id="v"><h1 class="in gap">جارٍ تجهيز الحفّارة</h1></div>
@@ -109,16 +109,17 @@ const scoreUp=()=>{const z=run;z.combo++;z.best=Math.max(z.best,z.combo);const p
 const slip=r=>{const z=run;z.combo=0;z.miss++;z.err.add(id(r));if(!S.weak.includes(id(r)))S.weak.push(id(r));sc.bad();bad();try{navigator.vibrate?.(80)}catch{}hud()};
 // every question is shown with its own options only
 const opts=r=>r.o||r.z||[];
-const whole=r=>opts(r).map(([l,t,ok])=>`<div class="o en ${ok?'ok full':'dim'}"><b>${l}</b><span>${ok?hit(t,re(r.k).test(t)?r.k:r.k2||r.k,'k'):esc(t)}</span></div>`).join('')+tell(r);
-// a visible difference between the right option and the others, only for the doctor's own options
-function tell(r){if(!r.o)return'';const c=r.o.filter(o=>o[2]),w=r.o.filter(o=>!o[2]).map(o=>o[1]);if(c.length!==1)return'';const a=c[0][1],T=[],only=x=>x.test(a)&&!w.some(t=>x.test(t)),L=w.map(t=>t.length);
-  if(only(/,(?!\d)/))T.push('وحده فيه فاصلة');if(only(/\(/))T.push('وحده فيه قوسان');if(only(/\d/))T.push('وحده فيه رقم');
-  if(a.length>8+Math.max(...L)*1.2)T.push('هو الأطول');else if(a.length+8<Math.min(...L)*.8)T.push('هو الأقصر');
-  return T.length?`<p class="t"><b>ملاحظة:</b> الجواب الصحيح ${T.join('، و')} بين الخيارات.</p>`:''}
+const whole=r=>opts(r).map(([l,t,ok])=>`<div class="o en ${ok?'ok full':'dim'}"><b>${l}</b><span>${ok?hit(t,re(r.k).test(t)?r.k:r.k2||r.k,'k'):esc(t)}</span></div>`).join('');
+// what sets the right option apart: its shape among the doctor's own options, plus any written warning. Shown in study and after answering only
+function tell(r){const T=[],c=r.o?r.o.filter(o=>o[2]):[];if(c.length===1){const a=c[0][1],w=r.o.filter(o=>!o[2]).map(o=>o[1]),only=x=>x.test(a)&&!w.some(t=>x.test(t)),L=w.map(t=>t.length),n=s=>(s.match(/,(?!\d)/g)||[]).length,m=Math.max(...w.map(n));
+    if(a.length>Math.max(...L)+2)T.push('هو أطول الخيارات');else if(a.length<Math.min(...L)-2)T.push('هو أقصر الخيارات');
+    if(n(a)>m)T.push(m?'فوارزه أكثر من غيره':n(a)>1?'فيه فوارز وبقية الخيارات بلا فوارز':'فيه فارزة وبقية الخيارات بلا فوارز');
+    if(only(/\(/))T.push('وحده فيه قوسان');if(only(/\d/))T.push('وحده فيه رقم')}
+  const s=(T.length?`الجواب الصحيح ${T.join('، و')}. `:'')+esc(r.t||'');return s?`<p class="hint"><b>ملاحظة:</b> ${s}</p>`:''}
 const gloss=r=>`<p class="gl"><span><i class="dot c"></i>${esc(r.ca)}</span><span><i class="dot k"></i>${esc(r.ka)}</span></p>`;
 function panel(){const z=run,P=$('pn'),set=z.sets[z.si];z.lock=false;keep();
   if(z.ph==='get'){const r=set[z.i];stage(r,'touch');say(null,'المس الصورتين لتجمع الكلمتين، أو اسحب واحدة إلى الأخرى');
-    P.innerHTML=`<p class="do fun">اجمع الكلمتين <bdi>${z.i+1}</bdi> من <bdi>${set.length}</bdi></p><p class="q en">${hit(r.q,r.c,'c')}</p><div id="aft"></div>${whole(r)}${gloss(r)}`;
+    P.innerHTML=`<p class="do fun">اجمع الكلمتين <bdi>${z.i+1}</bdi> من <bdi>${set.length}</bdi></p><p class="q en">${hit(r.q,r.c,'c')}</p><div id="aft"></div>${tell(r)}${whole(r)}${gloss(r)}`;
     pack(r.a?.[0]);fm.touch(r.v,r.c,r.k,w=>{if(run!==z)return;if(w==='all'){say(r);tone(740,.1);tone(1110,.16,'triangle',.08);voice(r,3);$('aft').innerHTML='<p class="gap"><button class="main" data-get>حفظتها، التالي</button></p>'}else{tone(w==='a'?560:700,.08);voice(r,w==='a'?1:2)}})}
   else{const r=z.queue[0];stage(null);pack(r.a?.[0]);P.innerHTML=`<p class="do fun">اختر الجواب الصحيح</p><p class="q en">${esc(r.q)}</p><div id="aft"></div><div class="opts" id="opt">${opts(r).map(([l,t],i)=>`<button class="opt" data-pick="${i}"><span class="en"><b>${l}</b>&ensp;${esc(t)}</span></button>`).join('')}</div>`}}
 function finish(){const z=run;clearTimeout(timer);z.ph='end';delete S.runs[z.lid];if(S.last===z.lid)S.last=null;const st=z.miss<=1?3:z.miss<=4?2:1;if(z.l)S.w[z.lid]=Math.max(S.w[z.lid]||0,st);save();stage(null);$('rw').classList.remove('sm');sc.gush();win();pop('نفط!');const n=nextWell(),e=[...z.err].map(by);
@@ -128,8 +129,8 @@ ${e.length?`<div class="tip"><b>راجع هذه قبل أن تكمل:</b>${e.map
 function act(b){const z=run,d=b.dataset;if(!z||z.lock||z.ph==='end')return;
   if('get'in d){z.lock=true;z.i++;if(z.i>=z.sets[z.si].length){z.queue.push(...mix(z.sets[z.si]));z.i=0;z.ph='dig'}hush();panel();scrollTo(0,0)}
   else if(d.pick!==undefined){z.lock=true;const r=z.queue.shift(),O=opts(r),ok=!!O[d.pick][2],T=[...$('opt').children];T.forEach(t=>{t.disabled=true;t.classList.add(O[t.dataset.pick][2]?'good':t===b?'wrong':'dimm')});stage(r);
-    if(ok){scoreUp();if(!z.err.has(id(r)))S.weak=S.weak.filter(k=>k!==id(r));$('aft').innerHTML='<p class="gap"><button class="main" data-on>صحيح، التالي</button></p>';voice(r,3)}
-    else{slip(r);z.queue.push(r);$('aft').innerHTML='<p class="say">الجواب الصحيح بالأخضر، وسيعود السؤال بعد قليل.</p><p class="gap"><button class="main" data-cont>فهمت، أكمل الحفر</button></p>';voice(r,1,2,3)}keep();scrollTo(0,0)}}
+    if(ok){scoreUp();if(!z.err.has(id(r)))S.weak=S.weak.filter(k=>k!==id(r));$('aft').innerHTML='<p class="gap"><button class="main" data-on>صحيح، التالي</button></p>'+tell(r);voice(r,3)}
+    else{slip(r);z.queue.push(r);$('aft').innerHTML='<p class="say">الجواب الصحيح بالأخضر، وسيعود السؤال بعد قليل.</p><p class="gap"><button class="main" data-cont>فهمت، أكمل الحفر</button></p>'+tell(r);voice(r,1,2,3)}keep();scrollTo(0,0)}}
 const on=()=>{clearTimeout(timer);const z=run;hush();next();scrollTo(0,0)};
 // ---------- the test: full question, all options ----------
 const head=r=>`<p class="h">${name(r.g)}${r.s?` <bdi>${r.s}</bdi>`:''}، سؤال <bdi>${r.n}</bdi></p>`;
@@ -147,7 +148,7 @@ function test(){kill();run=null;const k=S.tk,t=S.ts[k];
   const r=by(t.l[t.i]),O=r.o||r.z||[],a=t.a,right=O.some(o=>o[0]===a&&o[2]);let i=0;
   page(`<div class="score"><span>سؤال <bdi>${t.i+1}</bdi> من <bdi>${t.l.length}</bdi></span><span>صحيح <bdi>${t.ok}</bdi></span><span>خطأ <bdi>${t.bad.length}</bdi></span></div><div class="meter"><i style="width:${t.i/t.l.length*100}%"></i></div>
 <article>${head(r)}<p class="q en">${esc(r.q)}</p>${O.map(([l,x,ok])=>a?row(l,x,ok,r,ok?'ok':l===a?'no':'dim',ok?i++:0):`<button class="o en" data-a="${l}"><b>${l}</b><span>${esc(x)}</span></button>`).join('')}
-${!O.length?`<p class="t">${esc(r.t||'')}</p>`:a?`<p class="say">${right?'إجابة صحيحة':'إجابة خاطئة، احفظ الكلمتين'}</p>${right?'':mem(r)}${tell(r)}${r.t?`<p class="t">${esc(r.t)}</p>`:''}`:''}</article>
+${!O.length?`<p class="t">${esc(r.t||'')}</p>`:a?`<p class="say">${right?'إجابة صحيحة':'إجابة خاطئة، احفظ الكلمتين'}</p>${right?'':mem(r)}${tell(r)}`:''}</article>
 ${a||!O.length?`<p class="gap"><button class="main" data-t="next">${t.i<t.l.length-1?'السؤال التالي':'أظهر النتيجة'}</button></p>`:''}<p class="gap"><button data-t="stop" class="wide">أوقف الاختبار وأظهر النتيجة</button></p>`)}
 
 const route=()=>{if(!D.length)return;const h=at;h==='test'?tests():/^test-(all|[qtcab])$/.test(h)?(S.tk=h.slice(5),test()):h.startsWith('well-')?play(h.slice(5)):home()};
@@ -174,7 +175,7 @@ V.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,
   else if(d.a&&!t.a){const y=scrollY,r=by(t.l[t.i]),ok=(r.o||r.z).some(o=>o[0]===d.a&&o[2]);t.a=d.a;if(ok){t.ok++;good(3)}else{t.bad.push(id(r));bad()}test();scrollTo(0,y)}
   else if(d.t){if(d.t==='start')S.ts[S.tk]=fresh(tq(S.tk).map(id));if(d.t==='bad')S.ts[S.tk]=fresh(t.bad);if(d.t==='reset')delete S.ts[S.tk];if(d.t==='next'){t.i++;t.a=null}if(d.t==='stop'){if(t.a){t.i++;t.a=null}t.stop=1}if(d.t==='resume')t.stop=0;test()}};
 look();
-fetch('data3.json').then(r=>r.json()).then(d=>{D=d;for(const[g]of G){const L=D.filter(r=>r.g===g);for(let i=0;i*N<L.length;i++){const l={id:g+i,g,n:i+1,q:L.slice(i*N,i*N+N).filter(r=>r.k)};LV.push(l);if(i<(S.end[g]||0)&&!(l.id in S.w))S.w[l.id]=0}}
+fetch('data4.json').then(r=>r.json()).then(d=>{D=d;for(const[g]of G){const L=D.filter(r=>r.g===g);for(let i=0;i*N<L.length;i++){const l={id:g+i,g,n:i+1,q:L.slice(i*N,i*N+N).filter(r=>r.k)};LV.push(l);if(i<(S.end[g]||0)&&!(l.id in S.w))S.w[l.id]=0}}
   S.end={};if(S.t){S.ts.all??=S.t;delete S.t}for(const k in S.ts)if(!S.ts[k]?.l?.every(by))delete S.ts[k];seed(location.hash.slice(1)||'start');route()}).catch(()=>{V.innerHTML='<main class="in"><h1 class="gap">تعذر تحميل الأسئلة</h1><p>أعد فتح الصفحة.</p></main>'});
 }
 </script></body></html>
