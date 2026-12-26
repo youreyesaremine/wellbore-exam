@@ -160,9 +160,12 @@ const head=r=>`<p class="h">${name(r.g)}${r.s?` <bdi>${r.s}</bdi>`:''}، سؤا�
 const mem=r=>r.ca?`<div class="mem"><p><span>في السؤال</span><b class="en">${esc(r.c)}</b><span>${esc(r.ca)}</span></p><p><span>في الجواب</span><b class="en">${esc(r.k)}</b><span>${esc(r.ka)}</span></p></div>`:'';
 const row=(l,t,ok,r,c,i)=>`<div class="o en ${c}"><b>${l}</b><span>${esc(t)}</span></div>`;
 // an exam sheet: l question ids, i current question, A chosen letter per question, K right or wrong for answers saved before letters were kept
-const fresh=l=>({l,i:0,A:{},K:{},done:0,m:1});
+const fresh=l=>({l:mix(l),i:0,A:{},K:{},done:0,m:1,z:1}); // z: questions are in random order
 const can=k=>opts(by(k)).length>0,did=(t,n)=>!!(t.A[n]||n in t.K),good1=(t,n)=>t.A[n]?opts(by(t.l[n])).some(o=>o[0]===t.A[n]&&o[2]):!!t.K[n];
 const sum=t=>{const s={total:0,did:0,ok:0,bad:[],left:[]};t.l.forEach((k,n)=>{if(!can(k))return;s.total++;if(!did(t,n))s.left.push(n);else{s.did++;good1(t,n)?s.ok++:s.bad.push(n)}});return s};
+// an unfinished sheet from before the shuffle: answered questions stay first, the rest are scattered
+function scatter(t){if(t.z||t.done)return t;const did1=[],rest=[];t.l.forEach((k,n)=>(t.A[n]||n in t.K?did1:rest).push(n));const o=[...did1,...mix(rest)],A={},K={};o.forEach((n,j)=>{if(t.A[n])A[j]=t.A[n];if(n in t.K)K[j]=t.K[n]});
+  return {...t,l:o.map(n=>t.l[n]),A,K,i:Math.min(did1.length,t.l.length-1),z:1}}
 function upgrade(t){if(t.m)return t;const bad=t.bad||[],A=t.A||{},end=t.i+(t.a?1:0),K={};if(t.a)A[t.i]=t.a;t.l.slice(0,end).forEach((k,n)=>{if(!A[n]&&can(k))K[n]=bad.includes(k)?0:1});
   return {l:t.l,i:Math.min(t.i,t.l.length-1),A,K,done:t.i>=t.l.length?1:0,m:1}}
 const PREV='→ السابق',NEXT='التالي ←',CUR='ارجع إلى سؤالي';
@@ -172,7 +175,7 @@ function tests(){kill();run=null;const c=([k,n,d],i)=>{const t=S.ts[k],N=tq(k).l
   page(`<h1 class="gap">أي اختبار تريد؟</h1><p>كل اختبار مستقل، ومكانك محفوظ في كل واحد.</p>${c(['all','كل الملفات','الاختبار الشامل لكل الأقسام'])}<h2>اختبار قسم واحد</h2>${G.map(c).join('')}${TIPS}`)}
 const page=h=>show(`<div class="bar"><button data-go="${at==='test'?'start':'test'}">${at==='test'?'الرئيسية':'الاختبارات'}</button><b class="fun">${at==='test'?'اختر الاختبار':tname(S.tk)}</b></div><main class="in">${h}</main>`);
 function test(){kill();run=null;const k=S.tk,t=S.ts[k];
-  if(!t)return page(`<h1 class="gap">اختبار ${tname(k)}</h1><p><bdi>${tq(k).length}</bdi> سؤالاً، كل سؤال بدرجة واحدة.</p><div class="tip"><ol><li>اختر جواباً، ثم اضغط التالي. لن يظهر لك الصح والخطأ أثناء الاختبار.</li><li>تستطيع الرجوع إلى أي سؤال وتغيير جوابك قبل التسليم.</li><li>بعد التسليم ترى درجتك، وكل سؤال أخطأت فيه مع جوابك والجواب الصحيح.</li></ol></div><p class="t">يمكنك الخروج في أي وقت، وستكمل من السؤال نفسه. ${'all a b'.split(' ').includes(k)?'أغلب أسئلة البنكين الأول والثاني بلا خيارات في الأصل، فوُضعت لكل سؤال خيارات خاصة به للتدريب.':''}${'all a'.split(' ').includes(k)?' السؤال 133 من البنك الأول خارج الاختبار، لأنه بلا جواب في الملف.':''}</p><p class="gap"><button class="main" data-t="start">ابدأ الاختبار</button></p>`);
+  if(!t)return page(`<h1 class="gap">اختبار ${tname(k)}</h1><p><bdi>${tq(k).length}</bdi> سؤالاً، كل سؤال بدرجة واحدة.</p><div class="tip"><ol><li>الأسئلة مبعثرة، وترتيبها يتغير في كل مرة.</li><li>اختر جواباً، ثم اضغط التالي. لن يظهر لك الصح والخطأ أثناء الاختبار.</li><li>تستطيع الرجوع إلى أي سؤال وتغيير جوابك قبل التسليم.</li><li>بعد التسليم ترى درجتك، وكل سؤال أخطأت فيه مع جوابك والجواب الصحيح.</li></ol></div><p class="t">يمكنك الخروج في أي وقت، وستكمل من السؤال نفسه. ${'all a b'.split(' ').includes(k)?'أغلب أسئلة البنكين الأول والثاني بلا خيارات في الأصل، فوُضعت لكل سؤال خيارات خاصة به للتدريب.':''}${'all a'.split(' ').includes(k)?' السؤال 133 من البنك الأول خارج الاختبار، لأنه بلا جواب في الملف.':''}</p><p class="gap"><button class="main" data-t="start">ابدأ الاختبار</button></p>`);
   const s=sum(t);
   if(t.done){const pc=s.total?Math.round(s.ok/s.total*100):0;
     return page(`<h1 class="gap">درجتك</h1><p class="big gap"><bdi>${s.ok} / ${s.total}</bdi></p><p>أي <b><bdi>${pc}</bdi></b> من 100.</p><div class="stat"><div><b>${s.ok}</b>صحيح</div><div><b>${s.bad.length}</b>خطأ</div><div><b>${s.left.length}</b>متروك</div></div>
@@ -212,6 +215,6 @@ V.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,
     else if(q==='prev')t.i=Math.max(0,t.i-1);else if(q==='next')t.i<t.l.length-1?t.i++:t.c=1;else if(q==='hand')t.c=1;else if(q==='cur')t.c=0;else if(q==='first'){t.c=0;t.i=s.left[0]}else if(q==='submit'){t.c=0;t.done=1;s.ok/s.total>=.5?win():tone(440,.2)}test()}};
 look();
 fetch('data5.json').then(r=>r.json()).then(d=>{D=d;for(const[g]of G){const L=D.filter(r=>r.g===g);for(let i=0;i*N<L.length;i++){const l={id:g+i,g,n:i+1,q:L.slice(i*N,i*N+N).filter(r=>r.k)};LV.push(l);if(i<(S.end[g]||0)&&!(l.id in S.w))S.w[l.id]=0}}
-  S.end={};if(S.t){S.ts.all??=S.t;delete S.t}for(const k in S.ts){const t=S.ts[k];if(!t?.l?.length||!t.l.every(by))delete S.ts[k];else S.ts[k]=upgrade(t)}for(const k in S.runs){const z=S.runs[k];if(z.ph==='get'&&!z.i&&!z.si&&!z.step&&!z.H?.length){delete S.runs[k];if(S.last===k)S.last=null}}seed(location.hash.slice(1)||'start');route()}).catch(()=>{V.innerHTML='<main class="in"><h1 class="gap">تعذر تحميل الأسئلة</h1><p>أعد فتح الصفحة.</p></main>'});
+  S.end={};if(S.t){S.ts.all??=S.t;delete S.t}for(const k in S.ts){const t=S.ts[k];if(!t?.l?.length||!t.l.every(by))delete S.ts[k];else S.ts[k]=scatter(upgrade(t))}for(const k in S.runs){const z=S.runs[k];if(z.ph==='get'&&!z.i&&!z.si&&!z.step&&!z.H?.length){delete S.runs[k];if(S.last===k)S.last=null}}seed(location.hash.slice(1)||'start');route()}).catch(()=>{V.innerHTML='<main class="in"><h1 class="gap">تعذر تحميل الأسئلة</h1><p>أعد فتح الصفحة.</p></main>'});
 }
 </script></body></html>
