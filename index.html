@@ -33,7 +33,7 @@ canvas{display:block;width:100%}
 .score{display:flex;justify-content:space-between;margin-top:18px;font-weight:700}.meter{height:10px;border-radius:5px;background:var(--line);margin-top:10px;overflow:hidden}.meter i{display:block;height:100%;background:var(--okl)}
 article{background:var(--card);border-radius:14px;padding:16px;margin-top:16px}.h{color:var(--mute);font-size:15px}
 .o{padding:10px 12px;border-radius:10px;display:flex;gap:10px;width:100%;margin-top:8px;background:var(--bg);border:2px solid transparent;font-weight:400;align-items:baseline}button.o{border-color:var(--line)}.o b{flex:none}.dim{color:var(--mute)}.ok{background:var(--ok);border-color:var(--okl);font-weight:500}.no{background:var(--no);border-color:var(--nol)}
-.mem{margin-top:12px;display:grid;gap:8px}.mem p{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.mem mark{direction:ltr;font-size:20px}.t{margin-top:10px;font-size:16px}.say{font-weight:700;font-size:20px;margin-top:14px}.big{font-size:52px;font-weight:700;line-height:1.1;color:var(--okl)}
+.mem{margin-top:12px;display:grid;gap:8px}.mem p{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.mem b{direction:ltr;font-size:20px}.t{margin-top:10px;font-size:16px}.say{font-weight:700;font-size:20px;margin-top:14px}.big{font-size:52px;font-weight:700;line-height:1.1;color:var(--okl)}
 .end{padding-block:28px 50px;color:var(--mute);font-size:15px;text-align:center}
 </style></head><body>
 <div id="v"><h1 class="in gap">جارٍ تجهيز الحفّارة</h1></div>
@@ -80,7 +80,7 @@ function home(){kill();run=null;const f=finished(),n=nextWell(),cur=S.last&&S.ru
 <p class="gap">رتبتك الآن: <b>${rk}</b></p>
 ${cur?`<p class="gap"><button class="main" data-play="${cur}">أكمل من حيث توقفت: ${cl?`${name(cl.g)}، بئر ${cl.n}`:'بئر الأخطاء'}</button></p>`:`<p class="gap"><button class="main" data-play="${n?n.id:LV[0].id}">${n?`${f?'أكمل':'ابدأ'} الحفر: ${name(n.g)}، بئر ${n.n}`:'حفرت كل الآبار، العب من جديد'}</button></p>`}
 ${wk.length?`<p class="gap"><button class="wide" data-play="weak">أصلح أخطاءك: ${wk.length} من الكلمات</button></p>`:''}
-<div class="tip"><b>كيف تلعب؟</b><ol><li>اجمع: المس الصورتين فتسمع الكلمتين، ثم يشتغل المشهد بصوت يحكي القصة.</li><li>وصّل: كل سؤال بجوابه، بالكلمات وبلا صور.</li><li>اختر الجواب: بلا صور مثل الامتحان، ويظهر المشهد بعد أن تجيب.</li><li>اخرج متى شئت، وستعود إلى المكان نفسه.</li></ol></div>
+<div class="tip"><b>كيف تلعب؟</b><ol><li>اجمع: المس الصورتين فتسمع الكلمتين، ثم يشتغل المشهد بصوت يحكي القصة.</li><li>وصّل: كل سؤال بجوابه، بلا صور ولا تلوين.</li><li>اختر الجواب: بلا صور ولا تلوين مثل الامتحان، ويظهر المشهد بعد أن تجيب.</li><li>اخرج متى شئت، وستعود إلى المكان نفسه.</li></ol></div>
 ${G.map(([g,nm,ds])=>`<h2>${nm}</h2><p class="h">${ds}</p><div class="wells">${LV.filter(l=>l.g===g).map(l=>`<button data-play="${l.id}" class="${l===n?'now':l.id in S.w?'fin':''}" aria-label="بئر ${l.n}">${l.n}<small>${S.runs[l.id]?`<bdi>${Math.max(1,Math.round(S.runs[l.id].step/S.runs[l.id].total*100))}%</bdi>`:l===n?'هنا':l.id in S.w?stars(S.w[l.id])||'✓':''}</small></button>`).join('')}</div>`).join('')}
 <h2>الاختبار الأخير</h2><p>يظهر السؤال وكل أجوبته، وأنت تختار. اختبر نفسك في قسم واحد أو في كل الملفات.</p>
 <p class="gap"><button class="main" data-go="test">اختر الاختبار</button></p>
@@ -110,9 +110,9 @@ function panel(){const z=run,P=$('pn'),set=z.sets[z.si];z.lock=false;keep();
   if(z.ph==='get'){const r=set[z.i];stage(r,'touch');say(null,'المس الصورتين لتجمع الكلمتين، أو اسحب واحدة إلى الأخرى');
     P.innerHTML=`<p class="do fun">اجمع الكلمتين <bdi>${z.i+1}</bdi> من <bdi>${set.length}</bdi></p><p class="q en">${hit(r.q,r.c,'c')}</p>${whole(r)}${gloss(r)}<div id="aft"></div>`;
     pack(r.a?.[0]);fm.touch(r.v,r.c,r.k,w=>{if(run!==z)return;if(w==='all'){say(r);tone(740,.1);tone(1110,.16,'triangle',.08);voice(r,3);$('aft').innerHTML='<p class="gap"><button class="main" data-get>حفظتها، التالي</button></p>'}else{tone(w==='a'?560:700,.08);voice(r,w==='a'?1:2)}})}
-  else if(z.ph==='pair'){z.left??=set.map((r,i)=>i);z.sel=null;stage(null);const L=z.left.slice(0,3),t=(i,c)=>{const r=set[i],q=c==='cu';return `<button class="tile ${c}" data-tile="${c}" data-w="${i}" aria-pressed="false"><b>${hit(q?r.q:ansOf(r),q?r.c:r.k,q?'c':'k')}</b></button>`};
+  else if(z.ph==='pair'){z.left??=set.map((r,i)=>i);z.sel=null;stage(null);const L=z.left.slice(0,3),t=(i,c)=>{const r=set[i],q=c==='cu';return `<button class="tile ${c}" data-tile="${c}" data-w="${i}" aria-pressed="false"><b>${esc(q?r.q:ansOf(r))}</b></button>`};
     P.innerHTML=`<p class="do fun">وصّل السؤال بجوابه</p><p>المس سؤالاً من اليمين، ثم جوابه من اليسار.</p><div class="pair two"><div class="col">${mix(L.map(i=>t(i,'cu'))).join('')}</div><div class="col">${mix(L.map(i=>t(i,'ke'))).join('')}</div></div>`}
-  else{const r=z.queue[0];stage(null);pack(r.a?.[0]);P.innerHTML=`<p class="do fun">اختر الجواب الصحيح</p><p class="q en">${hit(r.q,r.c,'c')}</p><div id="aft"></div><div class="opts" id="opt">${choices(r).map(o=>`<button class="opt" data-pick="${esc(o.k)}"><span class="en">${hit(ansOf(o),o.k,'k')}</span></button>`).join('')}</div>`}}
+  else{const r=z.queue[0];stage(null);pack(r.a?.[0]);P.innerHTML=`<p class="do fun">اختر الجواب الصحيح</p><p class="q en">${esc(r.q)}</p><div id="aft"></div><div class="opts" id="opt">${choices(r).map(o=>`<button class="opt" data-pick="${esc(o.k)}"><span class="en">${esc(ansOf(o))}</span></button>`).join('')}</div>`}}
 const kind=k=>/%/.test(k)?1:/,/.test(k)?2:/\d/.test(k)?3:0;
 const words=s=>new Set((s.toLowerCase().match(/[a-z]{4,}/g)||[]).filter(w=>!/^(what|which|well|during|does|that|with|from|pressure|operations|production)$/.test(w)));
 function choices(r){const a=ansOf(r)+' '+(r.y?r.y[0]:''),q=words(r.q),seen=new Set([r.k.toLowerCase()]),txt=new Set([ansOf(r)]),out=[r];
@@ -136,8 +136,8 @@ function act(b){const z=run,d=b.dataset;if(!z||z.lock||z.ph==='end')return;
 const on=()=>{clearTimeout(timer);const z=run;hush();z.queue.length?(panel(),scrollTo(0,0)):finish()};
 // ---------- the test: full question, all options ----------
 const head=r=>`<p class="h">${name(r.g)}${r.s?` <bdi>${r.s}</bdi>`:''}، سؤال <bdi>${r.n}</bdi></p>`;
-const mem=r=>r.ca?`<div class="mem"><p><span>في السؤال</span><mark class="c">${esc(r.c)}</mark><span>${esc(r.ca)}</span></p><p><span>في الجواب</span><mark class="k">${esc(r.k)}</mark><span>${esc(r.ka)}</span></p></div>`:'';
-const row=(l,t,ok,r,c,i)=>`<div class="o en ${c}"><b>${l}</b><span>${ok?hit(t,i&&r.k2||r.k,'k'):esc(t)}</span></div>`;
+const mem=r=>r.ca?`<div class="mem"><p><span>في السؤال</span><b class="en">${esc(r.c)}</b><span>${esc(r.ca)}</span></p><p><span>في الجواب</span><b class="en">${esc(r.k)}</b><span>${esc(r.ka)}</span></p></div>`:'';
+const row=(l,t,ok,r,c,i)=>`<div class="o en ${c}"><b>${l}</b><span>${esc(t)}</span></div>`;
 const fresh=l=>({l,i:0,ok:0,bad:[],a:null});
 const tq=k=>k==='all'?D:D.filter(r=>r.g===k),tname=k=>k==='all'?'كل الملفات':name(k);
 function tests(){kill();run=null;const c=([k,n,d],i)=>{const t=S.ts[k],N=tq(k).length,on=t&&t.i<t.l.length,p=t?(on?t.i/t.l.length:1)*100:0;
@@ -149,7 +149,7 @@ function test(){kill();run=null;const k=S.tk,t=S.ts[k];
   if(t.i>=t.l.length)return page(`<h1 class="gap">نتيجتك</h1><p class="big gap"><bdi>${t.ok} / ${t.ok+t.bad.length}</bdi></p><p>${t.bad.length?`أخطأت في ${t.bad.length} من الأسئلة. أعدها الآن حتى تثبت.`:t.ok?'أجبت عن كل الأسئلة إجابة صحيحة.':'لم تجب عن أي سؤال بعد.'}</p>${t.bad.length?'<p class="gap"><button class="main" data-t="bad">أعد الأسئلة الخاطئة فقط</button></p>':''}<p class="gap"><button data-t="reset" class="wide">ابدأ الاختبار من جديد</button></p><p class="gap"><button data-go="test" class="wide">اختر اختباراً آخر</button></p>`);
   const r=by(t.l[t.i]),O=r.o||r.z||[],a=t.a,right=O.some(o=>o[0]===a&&o[2]);let i=0;
   page(`<div class="score"><span>سؤال <bdi>${t.i+1}</bdi> من <bdi>${t.l.length}</bdi></span><span>صحيح <bdi>${t.ok}</bdi></span><span>خطأ <bdi>${t.bad.length}</bdi></span></div><div class="meter"><i style="width:${t.i/t.l.length*100}%"></i></div>
-<article>${head(r)}<p class="q en">${a?hit(r.q,r.c,'c'):esc(r.q)}</p>${O.map(([l,x,ok])=>a?row(l,x,ok,r,ok?'ok':l===a?'no':'dim',ok?i++:0):`<button class="o en" data-a="${l}"><b>${l}</b><span>${esc(x)}</span></button>`).join('')}
+<article>${head(r)}<p class="q en">${esc(r.q)}</p>${O.map(([l,x,ok])=>a?row(l,x,ok,r,ok?'ok':l===a?'no':'dim',ok?i++:0):`<button class="o en" data-a="${l}"><b>${l}</b><span>${esc(x)}</span></button>`).join('')}
 ${!O.length?`<p class="t">${esc(r.t||'')}</p>`:a?`<p class="say">${right?'إجابة صحيحة':'إجابة خاطئة، احفظ الكلمتين'}</p>${right?'':mem(r)}${r.t?`<p class="t">${esc(r.t)}</p>`:''}`:''}</article>
 ${a||!O.length?`<p class="gap"><button class="main" data-t="next">${t.i<t.l.length-1?'السؤال التالي':'أظهر النتيجة'}</button></p>`:''}<p class="gap"><button data-t="stop" class="wide">أوقف الاختبار وأظهر النتيجة</button></p>`)}
 
