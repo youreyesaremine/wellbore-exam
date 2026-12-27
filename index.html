@@ -165,7 +165,8 @@ function stretch(i){const a=Math.min(sel.o,i),b=Math.max(sel.o,i);if(a===sel.a&&
 const drop=()=>{if(!grab)return;grab=null;if(pop){pop.classList.remove('hide');fill()}};
 // ---------- sound: every line is one continuous reading, a selection plays its own part of it ----------
 let run=0,src=null;const au=new Map(),ctx=()=>{if(!ac)try{ac=new AudioContext({sampleRate:24000})}catch{ac=new AudioContext}return ac};
-const load=u=>{let p=au.get(u);if(p)au.delete(u);else{p=fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>ctx().decodeAudioData(b));p.catch(()=>au.delete(u))}au.set(u,p);if(au.size>6)au.delete(au.keys().next().value);return p};
+const raw=new Map(),get=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}),bytes=u=>{const k=own(D.pk,u);if(!k)return get(u);const f='p-'+k[0]+'.mp3';let p=raw.get(f);if(!p){p=get(f);p.catch(()=>raw.delete(f));raw.set(f,p);if(raw.size>8)raw.delete(raw.keys().next().value)}return p.then(b=>b.slice(k[1],k[2]))};
+const load=u=>{let p=au.get(u);if(p)au.delete(u);else{p=bytes(u).then(b=>ctx().decodeAudioData(b));p.catch(()=>au.delete(u))}au.set(u,p);if(au.size>6)au.delete(au.keys().next().value);return p};
 const spot=()=>{const T=terms(),c=T.length===1&&own(D.snd?.at,T[0].key);if(c)return['v-'+c[0]+'.mp3',c[1]/100,c[2]/100];const r=rec(sel.l),l=sel.l.dataset.l,t=r.t?.[l==='q'?0:+l+1];return t?.length===2*sel.W.length?['a-'+at.slice(7)+'-'+r.n+'.mp3',t[2*sel.a]/100,t[2*sel.b+1]/100-(sel.b<sel.W.length-1?.04:0)]:null};
 const warm=()=>{try{const s=spot();if(s)load(s[0]).catch(()=>{});const r=rec(sel.l);if(r.t)load('a-'+at.slice(7)+'-'+r.n+'.mp3').catch(()=>{})}catch{}};
 const phone=(t,go)=>new Promise(k=>{if(!('speechSynthesis'in window))return k(false);const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;u.onend=()=>k(true);u.onerror=()=>k(false);speechSynthesis.cancel();speechSynthesis.speak(u);setTimeout(()=>{if(!speechSynthesis.speaking)k(false)},2500)});
