@@ -75,19 +75,12 @@ const kill=()=>{clearTimeout(timer);sc?.stop();sc=null;};
 const finished=()=>LV.filter(l=>l.id in S.w).length,nextWell=()=>LV.find(l=>!(l.id in S.w));
 const stars=n=>'★'.repeat(n);
 
-function home(){kill();run=null;const f=finished(),n=nextWell();const cur=S.last&&S.runs[S.last]?S.last:null,cl=LV.find(l=>l.id===cur),rk=RANK.filter(r=>f>=r[0]).at(-1)[1],st=Object.values(S.w).reduce((a,b)=>a+b,0),wk=S.weak.filter(by);let no=0;
-  show(`<canvas class="hero" id="cv" role="img" aria-label="حفّارة نفط بين النخيل"></canvas>
-<main class="in"><h1 class="gap">احفر واحفظ</h1><p>السؤال وخياراته وجوابه الصحيح فقط.</p>
-<div class="stat"><div><b><bdi>${f} / ${LV.length}</bdi></b>بئر</div><div><b>${st}</b>نجمة</div><div><b>${S.pts}</b>برميل</div></div>
-<p class="gap">رتبتك الآن: <b>${rk}</b></p>
-${cur?`<p class="gap"><button class="main" data-again="${cur}">أكمل من حيث توقفت: ${cl?`${name(cl.g)}، بئر ${cl.n}`:'بئر الأخطاء'}</button></p>`:`<p class="gap"><button class="main" data-play="${n?n.id:LV[0].id}">${n?`${f?'أكمل':'ابدأ'} الحفر: ${name(n.g)}، بئر ${n.n}`:'حفرت كل الآبار، العب من جديد'}</button></p>`}
-${wk.length?`<p class="gap"><button class="wide" data-play="weak">أصلح أخطاءك: ${wk.length} من الأسئلة</button></p>`:''}
-<div class="tip"><b>كيف تلعب؟</b><ol><li>احفظ: ترى خمسة أسئلة تقريباً، والجواب الصحيح بالأخضر.</li><li>أجب: تأتيك الأسئلة نفسها مثل الامتحان.</li><li>اخرج متى شئت، وستعود إلى المكان نفسه.</li></ol></div>
-${G.map(([g,nm,ds])=>`<h2>${nm}</h2><p class="h">${ds}</p><p class="gap"><button class="wide" data-go="read-${g}">كل أسئلة ${nm} مع الأجوبة</button></p><div class="wells">${LV.filter(l=>l.g===g).map(l=>`<button data-play="${l.id}" class="${l===n?'now':l.id in S.w?'fin':''}" aria-label="بئر ${l.n}">${l.n}<small>${l.id in S.w?stars(S.w[l.id])||'✓':S.runs[l.id]?`<bdi>${Math.max(1,Math.round(S.runs[l.id].step/S.runs[l.id].total*100))}%</bdi>`:l===n?'هنا':''}</small></button>`).join('')}</div>`).join('')}
-<h2>الاختبار الأخير</h2><p>اختبار كالامتحان: تختار الأجوبة، ثم تسلّم وترى درجتك وأخطاءك. اختر قسماً واحداً أو كل الملفات.</p>
-<p class="gap"><button class="main" data-go="test">اختر الاختبار</button></p>
-<h2>البدء من الصفر</h2><p>يمسح الآبار والنجوم والبراميل والأخطاء ونتيجة الاختبار.</p><p class="gap"><button class="wide" id="wipe">تصفير كل التقدم</button></p></main>`);
-  sc=scene($('cv'),night)}
+function home(){kill();run=null;
+  const c=(h,n,d)=>`<button class="sec" data-go="${h}"><span><b>${n}</b><small>${d}</small></span></button>`;
+  show(`<main class="in"><h1 class="gap">أسئلة سلامة الآبار</h1>
+<h2>القسم الأول: الدراسة</h2><p>كل الأسئلة مع خياراتها، والجواب الصحيح بالأخضر.</p>${G.map(([g,n])=>c('read-'+g,n,(S.rd||{})[g]?'أكمل من مكانك':'افتح كل الأسئلة')).join('')}
+<h2>القسم الثاني: الاختبار</h2><p>تختار الأجوبة، ثم ترى درجتك وأخطاءك.</p><p class="gap"><button class="main" data-go="test">اختر الاختبار</button></p>
+<h2>البدء من الصفر</h2><p>يمسح أماكنك في الدراسة ونتائج الاختبارات.</p><p class="gap"><button class="wide" id="wipe">تصفير كل التقدم</button></p></main>`)}
 
 // ---------- the game ----------
 let calm=0; // a second quick tap must not answer the question that has just opened
@@ -177,8 +170,8 @@ function read(g){kill();run=null;const L=D.filter(r=>r.g===g&&opts(r).length);
   show(`<div class="bar"><button data-go="start">الرئيسية</button><b class="fun">${name(g)}</b></div><main class="in"><h1 class="gap">كل أسئلة ${name(g)}</h1><p><bdi>${L.length}</bdi> سؤالاً، والجواب الصحيح بالأخضر. مكانك محفوظ.</p>${L.map(card).join('')}<p class="gap"><button class="main" data-go="test-${g}">اختبر نفسك في ${name(g)}</button></p></main>`,false);
   const k=(S.rd||={})[g],e=k&&$('r-'+k);place=()=>scrollTo(0,e?e.getBoundingClientRect().top+scrollY-72:0);place()}
 let place=null,rt=0;addEventListener('scroll',()=>{if(!at.startsWith('read-')||rt)return;rt=setTimeout(()=>{rt=0;if(!at.startsWith('read-'))return;const a=[...V.querySelectorAll('article')].find(x=>x.getBoundingClientRect().bottom>90);if(a){(S.rd||={})[at.slice(5)]=a.id.slice(2);save()}},250)},{passive:true});
-const route=()=>{const x=D.length&&/^read-([qtcab])$/.exec(at);if(x)return read(x[1]);place=null;route0()};
-const route0=()=>{if(!D.length)return;const h=at;h==='test'?tests():/^test-(all|[qtcab])$/.test(h)?(S.tk=h.slice(5),S.ts[S.tk]&&(S.ts[S.tk].c=0),test()):h.startsWith('well-')?play(h.slice(5)):home()};
+const route=()=>{if(at.startsWith('well-')){at='start';mark('replaceState','start')}const x=D.length&&/^read-([qtcab])$/.exec(at);if(x)return read(x[1]);place=null;route0()};
+const route0=()=>{if(!D.length)return;const h=at;h==='test'?tests():/^test-(all|[qtcab])$/.test(h)?(S.tk=h.slice(5),S.ts[S.tk]&&(S.ts[S.tk].c=0),test()):home()};
 // history mirrors the page tree: home > well, home > tests > one test. Back always climbs one step and ends at home.
 const depth=h=>/^test-/.test(h)?2:h==='test'||/^(well|read)-/.test(h)?1:0,up=h=>depth(h)>1?'test':'start';
 const mark=(f,h)=>{try{history[f]({h},'','#'+h)}catch{}};
