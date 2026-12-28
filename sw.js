@@ -1,4 +1,4 @@
-const C='dd-4',CORE=['./','data-3.json','manifest.json','plex-400.woff2','plex-700.woff2','en-400.woff2','en-700.woff2','app-192.png',...['cloud','moon','fire','bit','ph-d','ph-n','front-d','front-n','head-d','head-n','pump-d','pump-n'].map(n=>'s-'+n+'.webp')];
+const C='dd-5',CORE=['./','data-3.json','manifest.json','plex-400.woff2','plex-700.woff2','en-400.woff2','en-700.woff2','app-192.png',...['cloud','moon','fire','bit','ph-d','ph-n','front-d','front-n','head-d','head-n','pump-d','pump-n'].map(n=>'s-'+n+'.webp')];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.allSettled(CORE.map(u=>c.add(u)))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const q=e.request,u=new URL(q.url);if(q.method!=='GET'||u.origin!==location.origin||q.headers.has('range'))return;
