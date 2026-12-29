@@ -1132,7 +1132,7 @@ document.addEventListener('click',e=>{if(performance.now()<ate&&!e.target.closes
   if('lamp'in d&&t){clearTimeout(timer);lamp=lamp===t.i?-1:t.i;return test(k,scrollY)}
   if(d.t){clearTimeout(timer);lamp=-1;peek=0;const s=t&&sum(t),q=d.t;if(q==='peek')peek=1;if(q==='start')S.ts[k]=fresh(ids(k));else if(q==='bad')S.ts[k]=fresh(s.bad.map(n=>t.l[n]));else if(q==='reset')delete S.ts[k];else if(q==='prev')t.i--;else if(q==='next')step(t);test(k)}});
 addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
-const FL=[["math", "أساسيات الحساب", 2], ["well", "شكل البئر وأسماؤه", 2], ["dir", "الاتجاه والبوصلة", 8], ["dec", "تصحيح البوصلة", 5], ["bha", "أنابيب الثقل", 5], ["xy", "الإحداثيات والهدف", 4], ["rad", "نصف قطر الانحناء", 4], ["arc", "مقطع البناء", 4], ["ang", "الزاوية القصوى", 5], ["tmd", "المقطع المستقيم والطول الكلي", 5], ["bent", "المحرك المنحني", 3], ["pdm", "المحرك القاعي", 4]];
+const FL=[["math", "أساسيات الحساب", 3], ["well", "شكل البئر وأسماؤه", 2], ["dir", "الاتجاه والبوصلة", 9], ["dec", "تصحيح البوصلة", 5], ["bha", "أنابيب الثقل", 6], ["xy", "الإحداثيات والهدف", 5], ["rad", "نصف قطر الانحناء", 5], ["arc", "مقطع البناء", 6], ["ang", "الزاوية القصوى", 6], ["tmd", "المقطع المستقيم والطول الكلي", 7], ["bent", "المحرك المنحني", 4], ["pdm", "المحرك القاعي", 6]];
 // ---------- moving lessons ----------
 S.fm||={};delete S.er;delete S.erv;delete S.xq;delete S.xm;delete S.ts.exam;delete S.ts.bad;
 const mins=n=>n===1?'دقيقة واحدة':n===2?'دقيقتان':n<11?n+' دقائق':n+' دقيقة';
