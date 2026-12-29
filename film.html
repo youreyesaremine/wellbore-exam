@@ -58,5 +58,5 @@ const leave=()=>{if(ready)play(false);if(parent!==window)tell('close');else if(h
 const nx=IDS[IDS.indexOf(id)+1];if(nx){q('#nl').textContent='الدرس التالي: '+NM[nx];q('#nl').onclick=()=>{history.replaceState(null,'','#'+nx);location.reload()}}else q('#nl').remove();
 addEventListener('keydown',e=>{if(!ready)return;if(e.key===' '){e.preventDefault();play(!on)}else if(e.key==='ArrowRight')jump(cur()+1);else if(e.key==='ArrowLeft')q('#pv').click();else if(e.key==='Escape')leave()});
 addEventListener('resize',()=>ready&&show());document.addEventListener('visibilitychange',()=>{if(document.hidden&&on)play(false)});addEventListener('pagehide',()=>ready&&save());
-load('film-'+id+'.js').then(()=>load('film.js')).then(()=>{const w=()=>{if(!window.ready)return setTimeout(w,40);ready=true;try{t=Math.min(+localStorage['film-'+id]||0,TM.end-3)}catch{}show();play(true)};w()}).catch(()=>{q('#cap').innerHTML='<p style="opacity:1">تعذر تحميل الشرح. تأكد من الاتصال، ثم افتحه مرة أخرى.</p>'});
+load('film-'+id+'.js').then(()=>load('engine.js')).then(()=>{const w=()=>{if(!window.ready)return setTimeout(w,40);ready=true;try{t=Math.min(+localStorage['film-'+id]||0,TM.end-3)}catch{}show();play(true)};w()}).catch(()=>{q('#cap').innerHTML='<p style="opacity:1">تعذر تحميل الشرح. تأكد من الاتصال، ثم افتحه مرة أخرى.</p>'});
 </script></body></html>
